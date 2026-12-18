@@ -76,8 +76,8 @@ pub(super) fn view(p: Paint, s: &Onboard) -> Vec<El> {
         .children(skip(p, s))
         .children(corner_skip(p, s));
     // The real window has no title bar: the top of the page moves it.
-    let top = if s.live.is_some() {
-        super::super::sidebar::title_bar(p, top)
+    let top = if s.live.is_some() && (cfg!(target_os = "macos") || p.chrome.height > 0.0) {
+        top.window_drag()
     } else {
         top
     };

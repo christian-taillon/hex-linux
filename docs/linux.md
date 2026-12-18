@@ -133,10 +133,13 @@ fits that screen instead, never under 860×560.
 macOS and Windows open the same resizable window.
 
 On Wayland desktops where apps draw their own title bar, such as GNOME,
-**Labs › Integrated title bar** moves the window buttons into the settings
-header. Restart Hex after changing it. Drag the header background to move
-the window, double-click to maximize or restore, and drag an edge to resize.
+**Labs › Integrated title bar** puts Search settings and the window buttons
+in one row above the sidebar and content panel. Restart Hex after changing it.
+Drag the empty part of the row to move the window, double-click to maximize
+or restore, and drag an edge to resize.
 X11 and Wayland desktops that supply their own frame keep it.
+
+![Hex on GNOME at 200% text size: separate title bar above, integrated search and window buttons below](images/wayland-titlebar.png)
 
 Settings live in `settings.json` in Hex's data directory, the same file macOS
 and Windows use.

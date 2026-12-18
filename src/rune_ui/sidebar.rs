@@ -232,10 +232,10 @@ pub(super) const SIDEBAR_PAD: f32 = 8.0;
 /// The slot extends into half of each gap on either side.
 const NAV_ROW_GAP: f32 = 2.0;
 
-/// Where the window has no separate title bar, drag from the background
-/// of the sidebar or header. Interactive children keep their own presses.
-pub(super) fn title_bar(p: Paint, element: El) -> El {
-    if cfg!(target_os = "macos") || p.chrome.height > 0.0 {
+/// On macOS the sidebar and the pane header stand in for the title bar the
+/// window draws none of: pressing their background moves the window.
+pub(super) fn title_bar(element: El) -> El {
+    if cfg!(target_os = "macos") {
         element.window_drag()
     } else {
         element
@@ -245,13 +245,7 @@ pub(super) fn title_bar(p: Paint, element: El) -> El {
 /// The title bar of the content panel: the title, a view switch that stays
 /// beside it, and the pane's actions on the right, between the edges the
 /// cards and fields under it share. The title is the pane's level 1 heading.
-pub(super) fn pane_header(
-    p: Paint,
-    margin: f32,
-    title: &str,
-    switch: Option<El>,
-    actions: Vec<El>,
-) -> El {
+pub(super) fn pane_header(p: Paint, title: &str, switch: Option<El>, actions: Vec<El>) -> El {
     // Labs › New settings window: the title and its controls stay where they
     // are, and the 8 pt under them goes, so the first group starts closer.
     let (h, top) = if p.rows_v2 {
@@ -277,16 +271,10 @@ pub(super) fn pane_header(
         .shrink()
         .truncate();
     let panel_w = if p.viewport.0 > 0.0 {
-        p.viewport.0 - sidebar_width(p) - margin - p.chrome.trailing
+        p.viewport.0 - sidebar_width(p) - 8.0
     } else {
         f32::INFINITY
     };
-    let header = title_bar(p, row())
-        .key("pane-header")
-        .pl(controls::page_edge(p))
-        .pr(controls::page_edge(p) + p.chrome.trailing)
-        .gap(8.0)
-        .center_y();
     if panel_w < 540.0 && switch.is_some() && !actions.is_empty() {
         let header_gap: f32 = tune!(p, header_gap, 16.0);
         let leading = row()
@@ -303,17 +291,25 @@ pub(super) fn pane_header(
             .center_y()
             .flex_wrap()
             .children(actions);
-        return header
+        return title_bar(row())
+            .key("pane-header")
             .min_h(tune!(p, header_h, h))
             .py(10.0)
+            .px(controls::page_edge(p))
+            .gap(8.0)
             .flex_wrap()
             .justify_between()
+            .center_y()
             .child(leading)
             .child(trailing);
     }
-    header
+    title_bar(row())
+        .key("pane-header")
         .h(tune!(p, header_h, h))
         .pt(tune!(p, header_top, top))
+        .px(controls::page_edge(p))
+        .gap(8.0)
+        .center_y()
         .child(title_el)
         .children(switch.map(|switch| switch.ml(tune!(p, header_gap, 16.0) - 8.0)))
         .child(el().key("header-spacer").grow(1.0))
@@ -350,7 +346,36 @@ pub(super) fn sidebar_width(p: Paint) -> f32 {
     }
 }
 
-pub(super) fn sidebar(ui: &Ui, p: Paint, cx: &Cx<Ui>) -> El {
+/// Search belongs to the draggable row only when Rune draws the window
+/// buttons. Keep its width aligned with the navigation below it.
+pub(super) fn settings_window(ui: &Ui, p: Paint, cx: &Cx<Ui>, panel: El) -> El {
+    let width = tune!(p, sidebar_w, sidebar_width(p));
+    let edge = if p.rows_v2 {
+        sidebar_v2::EDGE
+    } else {
+        SIDEBAR_PAD
+    };
+    let edge = tune!(p, sidebar_pad, edge);
+    let fill = tune!(p, window_fill, surface, p.k.c.bg_deep);
+    let content = row().child(sidebar(ui, p, cx, width, edge)).child(panel);
+    let window = if p.chrome.height > 0.0 {
+        let bar = rune_kit::WindowTitlebar::from_insets(p.chrome)
+            .leading_padding(edge)
+            .leading(find_popover::trigger(ui, p).w(width - 2.0 * edge))
+            .fill(fill)
+            .build(p.k);
+        col().child(bar).child(content.grow(1.0).min_h(0.0))
+    } else {
+        content
+    };
+    window
+        .key("window")
+        .role("none")
+        .fill(fill)
+        .hover_motion_within(Anim::INSTANT, Anim::INSTANT)
+}
+
+fn sidebar(ui: &Ui, p: Paint, cx: &Cx<Ui>, width: f32, edge: f32) -> El {
     let labs_slot = nav_slot(
         p,
         "nav-labs",
@@ -376,34 +401,27 @@ pub(super) fn sidebar(ui: &Ui, p: Paint, cx: &Cx<Ui>) -> El {
                 .map(|pane| pane_slot(ui, p, pane)),
         )
         .children(tail);
-    let width = sidebar_width(p);
-    let edge = if p.rows_v2 {
-        sidebar_v2::EDGE
-    } else {
-        SIDEBAR_PAD
-    };
-    let edge = tune!(p, sidebar_pad, edge);
-    title_bar(p, col())
+    title_bar(col())
         .key("sidebar")
         .role("navigation")
-        .w(tune!(p, sidebar_w, width))
+        .w(width)
         .h_full()
-        .pt(if p.chrome.leading > 0.0 {
-            p.chrome.height.max(SIDEBAR_TOP)
+        .pt(if p.chrome.height > 0.0 {
+            edge
         } else {
             SIDEBAR_TOP
         })
         .pb(edge)
         .px(edge)
-        .child(
+        .children((p.chrome.height == 0.0).then(|| {
             find_popover::trigger(ui, p).mb(if find_popover::sidebar::active(ui) {
                 find_popover::sidebar::RESULTS_GAP
             } else if p.rows_v2 {
                 tune!(p, search_gap, sidebar_v2::SEARCH_GAP)
             } else {
                 tune!(p, search_gap, SIDEBAR_PAD)
-            }),
-        )
+            })
+        }))
         .child(if find_popover::sidebar::active(ui) {
             find_popover::sidebar::results(ui, p)
         } else {

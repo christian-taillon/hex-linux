@@ -245,13 +245,15 @@ pub(super) fn set_launch_at_login(enabled: bool) -> Result<LoginItemStatus, Stri
     })
 }
 
+const TITLEBAR_HEIGHT: f32 = 44.0;
+
 /// Ask Rune for an integrated header only where the compositor leaves
 /// decoration to the app. The choice lasts until the next Hex launch.
 pub(super) fn settings_frame(app: rune::App<super::Ui>) -> rune::App<super::Ui> {
     if crate::linux::session::LinuxSession::detect().is_wayland()
         && crate::labs::feature_on(crate::labs::Feature::WaylandTitlebar)
     {
-        app.titlebar(rune::Titlebar::new(super::METRICS.header_h))
+        app.titlebar(rune::Titlebar::new(TITLEBAR_HEIGHT))
     } else {
         app
     }
@@ -262,19 +264,17 @@ pub(super) fn titlebar(
     mut p: super::Paint,
     cx: &mut rune::Cx<super::Ui>,
     scale: f32,
-    margin: f32,
-) -> (super::Paint, f32) {
-    let chrome = cx.chrome_insets();
-    if chrome.height == 0.0 {
-        return (p, margin);
+) -> super::Paint {
+    p.chrome = cx.chrome_insets();
+    if p.chrome.height > 0.0 {
+        // Rune reports the new height on the next frame. Lay out search and
+        // the panel at the requested height immediately, including on zoom.
+        let height = TITLEBAR_HEIGHT * scale.max(1.0);
+        cx.titlebar_height(height);
+        cx.caption_color(p.text());
+        p.chrome.height = height / scale;
     }
-    // Rune keeps the buttons in window points. Keep the panel edge outside
-    // them at large text sizes and center them on the zoomed header.
-    let margin = margin / scale.max(1.0);
-    cx.titlebar_height((super::METRICS.header_h + 2.0 * margin) * scale);
-    cx.caption_color(p.text());
-    p.chrome = chrome;
-    (p, margin)
+    p
 }
 
 /// How long the window's request thread waits for the event loop to size the

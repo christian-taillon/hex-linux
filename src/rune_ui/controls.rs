@@ -256,7 +256,7 @@ pub(crate) struct Paint {
     pub(super) landing: Option<&'static str>,
     /// The zoomed window viewport in view points, or `(0.0, 0.0)` off-window.
     pub(super) viewport: (f32, f32),
-    /// Insets of the window controls drawn over the settings header.
+    /// Insets of the integrated Wayland title bar, zero with a system frame.
     pub(super) chrome: rune::ChromeInsets,
 }
 

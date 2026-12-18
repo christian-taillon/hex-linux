@@ -142,7 +142,7 @@ pub(crate) use overlays::{Menu, Modal};
 use scenes::{SCENES, mac_fixture, portal_fixture};
 use settings::Capture;
 pub(crate) use shortcut_rule::shortcut_rules;
-use sidebar::{BuildKind, Pane, pane_header, pane_header_rule, sidebar};
+use sidebar::{BuildKind, Pane, pane_header, pane_header_rule};
 use window_lifecycle::{leave_hidden_pane, on_close, on_visibility};
 
 /// How long typing pauses before a text field's edit is saved.
@@ -1517,7 +1517,7 @@ fn view(ui: &Ui, cx: &mut Cx<Ui>) -> El {
     let p = knobs::paint(p, ui);
     let margin = tune!(p, panel_pad, 8.0);
     #[cfg(target_os = "linux")]
-    let (p, margin) = host::titlebar(p, cx, text_scale, margin);
+    let p = host::titlebar(p, cx, text_scale);
     // The native title bar takes the window's background and light/dark mode,
     // so its text and buttons stay readable while Labs › Appearance forces a
     // theme. winit repaints the frame from the OS theme on every settings
@@ -1566,7 +1566,7 @@ fn view(ui: &Ui, cx: &mut Cx<Ui>) -> El {
         .role("main")
         .grow(1.0)
         .shrink()
-        .mt(margin)
+        .mt(if p.chrome.height > 0.0 { 0.0 } else { margin })
         .mr(margin)
         .mb(margin)
         .fill(tune!(p, panel_fill, surface, p.k.c.bg_base))
@@ -1576,7 +1576,6 @@ fn view(ui: &Ui, cx: &mut Cx<Ui>) -> El {
         panel = panel
             .child(pane_header(
                 p,
-                margin,
                 if ui.labs_open {
                     tr("Labs")
                 } else {
@@ -1601,20 +1600,12 @@ fn view(ui: &Ui, cx: &mut Cx<Ui>) -> El {
     }
     // With no header, the setup screen's empty top still moves the window.
     let body = if setup {
-        sidebar::title_bar(p, body)
+        sidebar::title_bar(body)
     } else {
         body
     };
     let panel = panel.child(body);
-    // The OS window is the accessibility tree's root; this box adds nothing
-    // to it.
-    let window = row()
-        .key("window")
-        .role("none")
-        .fill(tune!(p, window_fill, surface, p.k.c.bg_deep))
-        .hover_motion_within(Anim::INSTANT, Anim::INSTANT)
-        .child(sidebar(ui, p, cx))
-        .child(panel);
+    let window = sidebar::settings_window(ui, p, cx, panel);
     explainer::sync_reduced_motion(ui, cx);
     match ui.modal {
         Some(Modal::Picker) => layer.extend(picker::modal(ui, p)),
