@@ -76,8 +76,8 @@ pub(super) fn view(p: Paint, s: &Onboard) -> Vec<El> {
         .children(skip(p, s))
         .children(corner_skip(p, s));
     // The real window has no title bar: the top of the page moves it.
-    let top = if s.live.is_some() {
-        super::super::sidebar::title_bar(top)
+    let top = if s.live.is_some() && (cfg!(target_os = "macos") || p.chrome.height > 0.0) {
+        top.window_drag()
     } else {
         top
     };
@@ -121,7 +121,7 @@ fn skip(p: Paint, s: &Onboard) -> Option<El> {
             .key("skip-corner")
             .absolute(0.0, 8.0)
             .w_full()
-            .pr(20.0)
+            .pr(20.0 + p.chrome.trailing)
             .justify_end()
             .child(
                 Button::new(label)
@@ -198,7 +198,7 @@ fn back(p: Paint, s: &Onboard) -> Option<El> {
             .on_press(live::back_to_models)
             .build_push(p.k)
             .key("back")
-            .absolute(20.0, 8.0)
+            .absolute(20.0 + p.chrome.leading, 8.0)
             .transition(arrives())
     })
 }

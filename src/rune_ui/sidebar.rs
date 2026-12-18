@@ -346,7 +346,36 @@ pub(super) fn sidebar_width(p: Paint) -> f32 {
     }
 }
 
-pub(super) fn sidebar(ui: &Ui, p: Paint, cx: &Cx<Ui>) -> El {
+/// Search belongs to the draggable row only when Rune draws the window
+/// buttons. Keep its width aligned with the navigation below it.
+pub(super) fn settings_window(ui: &Ui, p: Paint, cx: &Cx<Ui>, panel: El) -> El {
+    let width = tune!(p, sidebar_w, sidebar_width(p));
+    let edge = if p.rows_v2 {
+        sidebar_v2::EDGE
+    } else {
+        SIDEBAR_PAD
+    };
+    let edge = tune!(p, sidebar_pad, edge);
+    let fill = tune!(p, window_fill, surface, p.k.c.bg_deep);
+    let content = row().child(sidebar(ui, p, cx, width, edge)).child(panel);
+    let window = if p.chrome.height > 0.0 {
+        let bar = rune_kit::WindowTitlebar::from_insets(p.chrome)
+            .leading_padding(edge)
+            .leading(find_popover::trigger(ui, p).w(width - 2.0 * edge))
+            .fill(fill)
+            .build(p.k);
+        col().child(bar).child(content.grow(1.0).min_h(0.0))
+    } else {
+        content
+    };
+    window
+        .key("window")
+        .role("none")
+        .fill(fill)
+        .hover_motion_within(Anim::INSTANT, Anim::INSTANT)
+}
+
+fn sidebar(ui: &Ui, p: Paint, cx: &Cx<Ui>, width: f32, edge: f32) -> El {
     let labs_slot = nav_slot(
         p,
         "nav-labs",
@@ -372,30 +401,27 @@ pub(super) fn sidebar(ui: &Ui, p: Paint, cx: &Cx<Ui>) -> El {
                 .map(|pane| pane_slot(ui, p, pane)),
         )
         .children(tail);
-    let width = sidebar_width(p);
-    let edge = if p.rows_v2 {
-        sidebar_v2::EDGE
-    } else {
-        SIDEBAR_PAD
-    };
-    let edge = tune!(p, sidebar_pad, edge);
     title_bar(col())
         .key("sidebar")
         .role("navigation")
-        .w(tune!(p, sidebar_w, width))
+        .w(width)
         .h_full()
-        .pt(SIDEBAR_TOP)
+        .pt(if p.chrome.height > 0.0 {
+            edge
+        } else {
+            SIDEBAR_TOP
+        })
         .pb(edge)
         .px(edge)
-        .child(
+        .children((p.chrome.height == 0.0).then(|| {
             find_popover::trigger(ui, p).mb(if find_popover::sidebar::active(ui) {
                 find_popover::sidebar::RESULTS_GAP
             } else if p.rows_v2 {
                 tune!(p, search_gap, sidebar_v2::SEARCH_GAP)
             } else {
                 tune!(p, search_gap, SIDEBAR_PAD)
-            }),
-        )
+            })
+        }))
         .child(if find_popover::sidebar::active(ui) {
             find_popover::sidebar::results(ui, p)
         } else {

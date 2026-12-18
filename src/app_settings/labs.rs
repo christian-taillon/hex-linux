@@ -464,6 +464,8 @@ pub struct LabsSettings {
     /// Auto picks only among `auto_languages` on a model that can be
     /// limited (Labs › Only my languages).
     pub only_my_languages: bool,
+    /// Let the settings header host the window buttons on client-decorated Wayland.
+    pub wayland_titlebar: bool,
     /// Every settings view in flat groups, with General grouped by job, plainer
     /// names and one-click controls (Labs › New settings window).
     /// Also read from the key this lab first shipped under.
@@ -821,6 +823,7 @@ impl Default for LabsSettings {
             vocabulary_spellings: false,
             sound_alike_vocabulary: false,
             only_my_languages: false,
+            wayland_titlebar: false,
             new_settings_window: false,
             new_settings_window_icons: SettingsRowsIcons::All,
             new_settings_window_agents_done: false,

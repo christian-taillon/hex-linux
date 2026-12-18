@@ -212,6 +212,100 @@ fn a_static_output_example_does_not_request_another_frame() {
         assert_eq!(rt.wake_deadline(), None);
     }
 }
+
+#[test]
+fn wayland_titlebar_is_opt_in_and_only_offered_on_wayland() {
+    let mut rt = runtime("portal", true, TALL_SIZE);
+    let offered = |ui: &Ui| {
+        labs::offered_labs(ui)
+            .iter()
+            .any(|(feature, _)| *feature == crate::labs::Feature::WaylandTitlebar)
+    };
+    assert!(!rt.state.settings.labs.wayland_titlebar);
+    assert!(offered(&rt.state));
+    tap(&mut rt, "nav-labs");
+    tap(&mut rt, "chip-window");
+    for id in ["appearance", "new-settings-window", "wayland-titlebar"] {
+        assert!(rt.find(&format!("lab-card-{id}")).is_some(), "{id}");
+    }
+    assert!(rt.find("lab-card-live-text").is_none());
+    tap_lab(&mut rt, "lab-wayland-titlebar");
+    assert!(rt.state.settings.labs.wayland_titlebar);
+    rt.state.platform.wayland = false;
+    assert!(!offered(&rt.state));
+    assert!(!offered(&runtime("mac-labs", true, PANE_SIZE).state));
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn wayland_titlebar_keeps_search_and_window_buttons_above_the_panel() {
+    for scale in [1.0, 1.5, 2.0] {
+        let mut rt = runtime("linux-labs", false, PANE_SIZE);
+        rt.set_system_text_scale(scale);
+        settle(&mut rt);
+        let original = element(&rt, "find-settings").rect;
+        let mut chrome = rune::ChromeInsets::default();
+        chrome.height = 44.0 * scale;
+        for (leading, trailing) in [(0.0, 120.0), (120.0, 0.0)] {
+            chrome.leading = leading;
+            chrome.trailing = trailing;
+            rt.set_chrome_insets(chrome);
+            settle(&mut rt);
+            let search = element(&rt, "find-settings").rect;
+            let bar = element(&rt, "titlebar").rect;
+            assert_eq!(bar[3], 44.0);
+            assert!(
+                search[0] >= leading / scale
+                    && search[0] + search[2] <= rt.viewport().0 - trailing / scale
+            );
+            assert!(search[1] >= 0.0 && search[1] + search[3] <= bar[3]);
+            for key in ["panel", "sidebar", "labs-search"] {
+                assert!(element(&rt, key).rect[1] >= bar[3], "{key} at {scale}×");
+            }
+        }
+        tap(&mut rt, "find-settings");
+        assert!(rt.state.find.open);
+        assert!(rt.take_titlebar_action().is_none());
+        key(&mut rt, Key::Escape, Mods::default());
+        rt.set_chrome_insets(rune::ChromeInsets::default());
+        settle(&mut rt);
+        assert!(rt.find("titlebar").is_none());
+        assert_eq!(element(&rt, "find-settings").rect, original);
+    }
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn wayland_titlebar_inline_search_accepts_typing_and_keeps_results_in_the_sidebar() {
+    let mut rt = runtime("mac-sidebar-search-idle", true, PANE_SIZE);
+    let mut chrome = rune::ChromeInsets::default();
+    chrome.height = 44.0;
+    chrome.leading = 120.0;
+    rt.set_chrome_insets(chrome);
+    settle(&mut rt);
+    let field = element(&rt, "sidebar-search").rect;
+    assert!(field[0] >= chrome.leading && field[1] < chrome.height);
+    tap(&mut rt, "sidebar-search");
+    key(&mut rt, Key::Text("mic".into()), Mods::default());
+    settle(&mut rt);
+    assert!(rt.take_titlebar_action().is_none());
+    assert!(element(&rt, "sidebar-results").rect[1] >= chrome.height);
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn wayland_titlebar_goldens() {
+    for dark in [true, false] {
+        let mut rt = runtime("portal", dark, PANE_SIZE);
+        let mut chrome = rune::ChromeInsets::default();
+        chrome.height = 44.0;
+        chrome.trailing = 48.0;
+        rt.set_chrome_insets(chrome);
+        settle(&mut rt);
+        check_render("wayland-titlebar", dark, render_runtime(rt, PANE_SIZE));
+    }
+}
+
 #[test]
 fn system_text_scale_zooms_the_window_and_keeps_panes_unclipped() {
     use super::controls::MODAL;

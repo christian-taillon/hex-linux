@@ -3708,6 +3708,7 @@ fn filtering_labs_keeps_the_full_reading_width() {
         "chip-annotate",
         "chip-shortcuts",
         "chip-models",
+        "chip-window",
     ];
     for chip in chips {
         if rt.find(chip).is_none() {

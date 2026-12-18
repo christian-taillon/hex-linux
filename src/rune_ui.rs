@@ -142,7 +142,7 @@ pub(crate) use overlays::{Menu, Modal};
 use scenes::{SCENES, mac_fixture, portal_fixture};
 use settings::Capture;
 pub(crate) use shortcut_rule::shortcut_rules;
-use sidebar::{BuildKind, Pane, pane_header, pane_header_rule, sidebar};
+use sidebar::{BuildKind, Pane, pane_header, pane_header_rule};
 use window_lifecycle::{leave_hidden_pane, on_close, on_visibility};
 
 /// How long typing pauses before a text field's edit is saved.
@@ -171,7 +171,7 @@ pub(crate) fn run_app(
     // Wayland surfaces, run Hex's drain (meetings, listener, socket, local API,
     // history), and end via `_exit(0)` without running Vulkan/C++ destructors.
     rune::set_app_id(crate::linux::portal::APP_ID);
-    let mut app = self::app(Some(host.clone()))
+    let mut app = host::settings_frame(self::app(Some(host.clone())))
         .args(window_args())
         .windowless();
     // Tiling window managers float a window that maps at a fixed size.
@@ -1515,6 +1515,9 @@ fn view(ui: &Ui, cx: &mut Cx<Ui>) -> El {
     .landing(find_popover::landing(ui));
     #[cfg(hex_live_knobs)]
     let p = knobs::paint(p, ui);
+    let margin = tune!(p, panel_pad, 8.0);
+    #[cfg(target_os = "linux")]
+    let p = host::titlebar(p, cx, text_scale);
     // The native title bar takes the window's background and light/dark mode,
     // so its text and buttons stay readable while Labs › Appearance forces a
     // theme. winit repaints the frame from the OS theme on every settings
@@ -1558,13 +1561,12 @@ fn view(ui: &Ui, cx: &mut Cx<Ui>) -> El {
             Pane::Annotate => scrawl::setup_shown(ui),
             _ => false,
         };
-    let margin = tune!(p, panel_pad, 8.0);
     let mut panel = col()
         .key("panel")
         .role("main")
         .grow(1.0)
         .shrink()
-        .mt(margin)
+        .mt(if p.chrome.height > 0.0 { 0.0 } else { margin })
         .mr(margin)
         .mb(margin)
         .fill(tune!(p, panel_fill, surface, p.k.c.bg_base))
@@ -1603,15 +1605,7 @@ fn view(ui: &Ui, cx: &mut Cx<Ui>) -> El {
         body
     };
     let panel = panel.child(body);
-    // The OS window is the accessibility tree's root; this box adds nothing
-    // to it.
-    let window = row()
-        .key("window")
-        .role("none")
-        .fill(tune!(p, window_fill, surface, p.k.c.bg_deep))
-        .hover_motion_within(Anim::INSTANT, Anim::INSTANT)
-        .child(sidebar(ui, p, cx))
-        .child(panel);
+    let window = sidebar::settings_window(ui, p, cx, panel);
     explainer::sync_reduced_motion(ui, cx);
     match ui.modal {
         Some(Modal::Picker) => layer.extend(picker::modal(ui, p)),
