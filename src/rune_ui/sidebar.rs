@@ -232,10 +232,10 @@ pub(super) const SIDEBAR_PAD: f32 = 8.0;
 /// The slot extends into half of each gap on either side.
 const NAV_ROW_GAP: f32 = 2.0;
 
-/// On macOS the sidebar and the pane header stand in for the title bar the
-/// window draws none of: pressing their background moves the window.
-pub(super) fn title_bar(element: El) -> El {
-    if cfg!(target_os = "macos") {
+/// Where the window has no separate title bar, drag from the background
+/// of the sidebar or header. Interactive children keep their own presses.
+pub(super) fn title_bar(p: Paint, element: El) -> El {
+    if cfg!(target_os = "macos") || p.chrome.height > 0.0 {
         element.window_drag()
     } else {
         element
@@ -245,7 +245,13 @@ pub(super) fn title_bar(element: El) -> El {
 /// The title bar of the content panel: the title, a view switch that stays
 /// beside it, and the pane's actions on the right, between the edges the
 /// cards and fields under it share. The title is the pane's level 1 heading.
-pub(super) fn pane_header(p: Paint, title: &str, switch: Option<El>, actions: Vec<El>) -> El {
+pub(super) fn pane_header(
+    p: Paint,
+    margin: f32,
+    title: &str,
+    switch: Option<El>,
+    actions: Vec<El>,
+) -> El {
     // Labs › New settings window: the title and its controls stay where they
     // are, and the 8 pt under them goes, so the first group starts closer.
     let (h, top) = if p.rows_v2 {
@@ -271,10 +277,16 @@ pub(super) fn pane_header(p: Paint, title: &str, switch: Option<El>, actions: Ve
         .shrink()
         .truncate();
     let panel_w = if p.viewport.0 > 0.0 {
-        p.viewport.0 - sidebar_width(p) - 8.0
+        p.viewport.0 - sidebar_width(p) - margin - p.chrome.trailing
     } else {
         f32::INFINITY
     };
+    let header = title_bar(p, row())
+        .key("pane-header")
+        .pl(controls::page_edge(p))
+        .pr(controls::page_edge(p) + p.chrome.trailing)
+        .gap(8.0)
+        .center_y();
     if panel_w < 540.0 && switch.is_some() && !actions.is_empty() {
         let header_gap: f32 = tune!(p, header_gap, 16.0);
         let leading = row()
@@ -291,25 +303,17 @@ pub(super) fn pane_header(p: Paint, title: &str, switch: Option<El>, actions: Ve
             .center_y()
             .flex_wrap()
             .children(actions);
-        return title_bar(row())
-            .key("pane-header")
+        return header
             .min_h(tune!(p, header_h, h))
             .py(10.0)
-            .px(controls::page_edge(p))
-            .gap(8.0)
             .flex_wrap()
             .justify_between()
-            .center_y()
             .child(leading)
             .child(trailing);
     }
-    title_bar(row())
-        .key("pane-header")
+    header
         .h(tune!(p, header_h, h))
         .pt(tune!(p, header_top, top))
-        .px(controls::page_edge(p))
-        .gap(8.0)
-        .center_y()
         .child(title_el)
         .children(switch.map(|switch| switch.ml(tune!(p, header_gap, 16.0) - 8.0)))
         .child(el().key("header-spacer").grow(1.0))
@@ -379,12 +383,16 @@ pub(super) fn sidebar(ui: &Ui, p: Paint, cx: &Cx<Ui>) -> El {
         SIDEBAR_PAD
     };
     let edge = tune!(p, sidebar_pad, edge);
-    title_bar(col())
+    title_bar(p, col())
         .key("sidebar")
         .role("navigation")
         .w(tune!(p, sidebar_w, width))
         .h_full()
-        .pt(SIDEBAR_TOP)
+        .pt(if p.chrome.leading > 0.0 {
+            p.chrome.height.max(SIDEBAR_TOP)
+        } else {
+            SIDEBAR_TOP
+        })
         .pb(edge)
         .px(edge)
         .child(

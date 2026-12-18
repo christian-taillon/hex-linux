@@ -764,6 +764,9 @@ fn rows(ui: &Ui) -> Vec<Row> {
     rows.push(row(Feature::OnlyMyLanguages, Some(&LANGUAGES)));
     // Every OS's settings views can draw their rows in the new groups.
     rows.push(row(Feature::NewSettingsWindow, Some(&PANEL)));
+    if caps.os == super::platform::Os::Linux && ui.platform.wayland {
+        rows.push(row(Feature::WaylandTitlebar, Some(&PANEL)));
+    }
     // Every OS's paster can leave a dictation on the clipboard; only macOS's
     // and Windows' can skip the paste.
     rows.push(row(Feature::KeepOnClipboard, None));

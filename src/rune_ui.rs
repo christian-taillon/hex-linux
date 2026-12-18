@@ -171,7 +171,7 @@ pub(crate) fn run_app(
     // Wayland surfaces, run Hex's drain (meetings, listener, socket, local API,
     // history), and end via `_exit(0)` without running Vulkan/C++ destructors.
     rune::set_app_id(crate::linux::portal::APP_ID);
-    let mut app = self::app(Some(host.clone()))
+    let mut app = host::settings_frame(self::app(Some(host.clone())))
         .args(window_args())
         .windowless();
     // Tiling window managers float a window that maps at a fixed size.
@@ -1515,6 +1515,9 @@ fn view(ui: &Ui, cx: &mut Cx<Ui>) -> El {
     .landing(find_popover::landing(ui));
     #[cfg(hex_live_knobs)]
     let p = knobs::paint(p, ui);
+    let margin = tune!(p, panel_pad, 8.0);
+    #[cfg(target_os = "linux")]
+    let (p, margin) = host::titlebar(p, cx, text_scale, margin);
     // The native title bar takes the window's background and light/dark mode,
     // so its text and buttons stay readable while Labs › Appearance forces a
     // theme. winit repaints the frame from the OS theme on every settings
@@ -1558,7 +1561,6 @@ fn view(ui: &Ui, cx: &mut Cx<Ui>) -> El {
             Pane::Annotate => scrawl::setup_shown(ui),
             _ => false,
         };
-    let margin = tune!(p, panel_pad, 8.0);
     let mut panel = col()
         .key("panel")
         .role("main")
@@ -1574,6 +1576,7 @@ fn view(ui: &Ui, cx: &mut Cx<Ui>) -> El {
         panel = panel
             .child(pane_header(
                 p,
+                margin,
                 if ui.labs_open {
                     tr("Labs")
                 } else {
@@ -1598,7 +1601,7 @@ fn view(ui: &Ui, cx: &mut Cx<Ui>) -> El {
     }
     // With no header, the setup screen's empty top still moves the window.
     let body = if setup {
-        sidebar::title_bar(body)
+        sidebar::title_bar(p, body)
     } else {
         body
     };

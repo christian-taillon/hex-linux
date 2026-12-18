@@ -1,10 +1,12 @@
-//! Labs › New settings window: its Labs card, group titles and row copy.
+//! Settings window Labs cards, group titles and row copy.
 //!
 //! Not yet reviewed by native speakers, like their neighbouring tables.
 
 /// Columns: Polish, Chinese (Simplified), Japanese, German, Spanish, Ukrainian.
 #[rustfmt::skip]
 pub(super) const TRANSLATIONS: &[(&str, [&str; 6])] = &[
+    ("Integrated title bar", ["Zintegrowany pasek tytułu", "集成标题栏", "一体型タイトルバー", "Integrierte Titelleiste", "Barra de título integrada", "Інтегрований рядок заголовка"]),
+    ("Move window controls into the settings header on Wayland desktops such as GNOME. Restart Hex to apply.", ["Na pulpitach Wayland, takich jak GNOME, przenieś przyciski okna do nagłówka ustawień. Uruchom Hex ponownie, aby zastosować zmianę.", "在 GNOME 等 Wayland 桌面上，将窗口控制按钮移到设置页顶部。重启 Hex 后生效。", "GNOME などの Wayland デスクトップで、ウィンドウの操作ボタンを設定のヘッダーに移動します。適用するには Hex を再起動してください。", "Verschiebt unter Wayland auf Desktops wie GNOME die Fensterknöpfe in die Kopfzeile der Einstellungen. Starte Hex neu, um die Änderung zu übernehmen.", "Mueve los controles de la ventana al encabezado de ajustes en escritorios Wayland como GNOME. Reinicia Hex para aplicar el cambio.", "Перемістити кнопки керування вікном у заголовок налаштувань у середовищах Wayland, як-от GNOME. Перезапустіть Hex, щоб застосувати зміни."]),
     ("New settings window", ["Nowe okno ustawień", "新的设置窗口", "新しい設定ウィンドウ", "Neues Einstellungsfenster", "Nueva ventana de ajustes", "Нове вікно налаштувань"]),
     ("Flat groups, plainer names and one-click controls in every settings view", ["Płaskie grupy, prostsze nazwy i sterowanie jednym kliknięciem w każdym widoku ustawień", "每个设置页面都使用扁平分组、更直白的名称和一键操作", "すべての設定画面で、フラットなグループ、わかりやすい名前、ワンクリックの操作", "Flache Gruppen, klarere Namen und Steuerungen per Klick in allen Einstellungen", "Grupos planos, nombres más claros y controles de un clic en todos los ajustes", "Пласкі групи, простіші назви й керування в один клік у всіх налаштуваннях"]),
     ("Names and terms Hex should spell your way", ["Nazwy i terminy, które Hex ma pisać po twojemu", "希望 Hex 按你的方式拼写的名称和术语", "Hex にあなたの書き方で綴ってほしい名前や用語", "Namen und Begriffe, die Hex so schreiben soll wie du", "Nombres y términos que Hex debe escribir a tu manera", "Назви й терміни, які Hex має писати по-вашому"]),
@@ -65,6 +67,8 @@ pub(super) const TRANSLATIONS: &[(&str, [&str; 6])] = &[
 
 #[rustfmt::skip]
 pub(super) const FRENCH: &[(&str, &str)] = &[
+    ("Integrated title bar", "Barre de titre intégrée"),
+    ("Move window controls into the settings header on Wayland desktops such as GNOME. Restart Hex to apply.", "Déplace les boutons de la fenêtre dans l’en-tête des réglages sur les bureaux Wayland comme GNOME. Redémarrez Hex pour appliquer la modification."),
     ("New settings window", "Nouvelle fenêtre des réglages"),
     ("Flat groups, plainer names and one-click controls in every settings view", "Groupes à plat, noms plus clairs et réglages en un clic dans tous les réglages"),
     ("Names and terms Hex should spell your way", "Noms et termes que Hex doit écrire à votre façon"),
@@ -125,6 +129,8 @@ pub(super) const FRENCH: &[(&str, &str)] = &[
 
 #[rustfmt::skip]
 pub(super) const PORTUGUESE: &[(&str, &str)] = &[
+    ("Integrated title bar", "Barra de título integrada"),
+    ("Move window controls into the settings header on Wayland desktops such as GNOME. Restart Hex to apply.", "Move os botões da janela para o cabeçalho dos ajustes em ambientes Wayland como o GNOME. Reinicie o Hex para aplicar a mudança."),
     ("New settings window", "Nova janela de ajustes"),
     ("Flat groups, plainer names and one-click controls in every settings view", "Grupos planos, nomes mais claros e controles de um clique em todos os ajustes"),
     ("Names and terms Hex should spell your way", "Nomes e termos que o Hex deve escrever do seu jeito"),
@@ -185,6 +191,8 @@ pub(super) const PORTUGUESE: &[(&str, &str)] = &[
 
 #[rustfmt::skip]
 pub(super) const RUSSIAN: &[(&str, &str)] = &[
+    ("Integrated title bar", "Встроенная строка заголовка"),
+    ("Move window controls into the settings header on Wayland desktops such as GNOME. Restart Hex to apply.", "Перенести кнопки управления окном в заголовок настроек в средах Wayland, таких как GNOME. Перезапустите Hex, чтобы применить изменения."),
     ("New settings window", "Новое окно настроек"),
     ("Flat groups, plainer names and one-click controls in every settings view", "Плоские группы, понятные названия и управление в один клик во всех настройках"),
     ("Names and terms Hex should spell your way", "Имена и термины, которые Hex должен писать по-вашему"),
@@ -245,6 +253,8 @@ pub(super) const RUSSIAN: &[(&str, &str)] = &[
 
 #[rustfmt::skip]
 pub(super) const HUNGARIAN: &[(&str, &str)] = &[
+    ("Integrated title bar", "Beépített címsor"),
+    ("Move window controls into the settings header on Wayland desktops such as GNOME. Restart Hex to apply.", "Wayland-alapú asztalokon, például GNOME alatt az ablakgombok a beállítások fejlécébe kerülnek. Az alkalmazáshoz indítsa újra a Hexet."),
     ("New settings window", "Új beállítási ablak"),
     ("Flat groups, plainer names and one-click controls in every settings view", "Lapos csoportok, egyszerűbb nevek és egykattintásos vezérlők minden beállításban"),
     ("Names and terms Hex should spell your way", "Nevek és kifejezések, amelyeket a Hex a te írásmódod szerint írjon"),
@@ -305,6 +315,8 @@ pub(super) const HUNGARIAN: &[(&str, &str)] = &[
 
 #[rustfmt::skip]
 pub(super) const TURKISH: &[(&str, &str)] = &[
+    ("Integrated title bar", "Tümleşik başlık çubuğu"),
+    ("Move window controls into the settings header on Wayland desktops such as GNOME. Restart Hex to apply.", "GNOME gibi Wayland masaüstlerinde pencere düğmelerini ayarlar başlığına taşı. Değişikliğin uygulanması için Hex’i yeniden başlatın."),
     ("New settings window", "Yeni ayarlar penceresi"),
     ("Flat groups, plainer names and one-click controls in every settings view", "Tüm ayarlarda düz gruplar, daha sade adlar ve tek tıkla denetimler"),
     ("Names and terms Hex should spell your way", "Hex'in sizin yazdığınız gibi yazması gereken adlar ve terimler"),

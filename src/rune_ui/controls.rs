@@ -256,6 +256,8 @@ pub(crate) struct Paint {
     pub(super) landing: Option<&'static str>,
     /// The zoomed window viewport in view points, or `(0.0, 0.0)` off-window.
     pub(super) viewport: (f32, f32),
+    /// Insets of the window controls drawn over the settings header.
+    pub(super) chrome: rune::ChromeInsets,
 }
 
 impl Paint {
@@ -270,6 +272,7 @@ impl Paint {
             icon_rows: None,
             landing: None,
             viewport: (0.0, 0.0),
+            chrome: rune::ChromeInsets::default(),
         }
     }
     /// The window gives each segment a groove, so a 6 pt track encloses a
@@ -303,6 +306,7 @@ impl Paint {
             icon_rows: None,
             landing: None,
             viewport: (0.0, 0.0),
+            chrome: rune::ChromeInsets::default(),
         }
     }
 

@@ -390,6 +390,11 @@ pub(super) const KEYS: &[Key] = &[
          that sounds the same take their Vocabulary spelling",
     ),
     key(
+        "labs.wayland_titlebar",
+        Kind::Bool,
+        "Labs: Move window controls into the settings header on Wayland desktops such as GNOME. Restart Hex to apply.",
+    ),
+    key(
         "labs.new_settings_window",
         Kind::Bool,
         "Labs: every settings view in flat groups, with General grouped by job, plainer names \

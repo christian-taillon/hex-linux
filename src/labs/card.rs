@@ -132,6 +132,7 @@ impl Feature {
             Self::ShortcutPicksMode => "Each shortcut picks a mode",
             Self::HistoryActions => "History actions",
             Self::OnlyMyLanguages => "Only my languages",
+            Self::WaylandTitlebar => "Integrated title bar",
             Self::NewSettingsWindow => "New settings window",
             Self::ToggleStopImmediately => "Stop immediately in Toggle mode",
             Self::MeetingExcludeDictation => "Leave dictation out of meetings",
@@ -507,6 +508,9 @@ impl Feature {
             }
             Self::OnlyMyLanguages => {
                 "On Auto, transcribe only in the languages you choose, so a short clip never comes out in a language you don't speak"
+            }
+            Self::WaylandTitlebar => {
+                "Move window controls into the settings header on Wayland desktops such as GNOME. Restart Hex to apply."
             }
             Self::NewSettingsWindow => {
                 "Flat groups, plainer names and one-click controls in every settings view"

@@ -245,6 +245,38 @@ pub(super) fn set_launch_at_login(enabled: bool) -> Result<LoginItemStatus, Stri
     })
 }
 
+/// Ask Rune for an integrated header only where the compositor leaves
+/// decoration to the app. The choice lasts until the next Hex launch.
+pub(super) fn settings_frame(app: rune::App<super::Ui>) -> rune::App<super::Ui> {
+    if crate::linux::session::LinuxSession::detect().is_wayland()
+        && crate::labs::feature_on(crate::labs::Feature::WaylandTitlebar)
+    {
+        app.titlebar(rune::Titlebar::new(super::METRICS.header_h))
+    } else {
+        app
+    }
+}
+
+/// Layout follows the actual frame even if the saved preference has changed.
+pub(super) fn titlebar(
+    mut p: super::Paint,
+    cx: &mut rune::Cx<super::Ui>,
+    scale: f32,
+    margin: f32,
+) -> (super::Paint, f32) {
+    let chrome = cx.chrome_insets();
+    if chrome.height == 0.0 {
+        return (p, margin);
+    }
+    // Rune keeps the buttons in window points. Keep the panel edge outside
+    // them at large text sizes and center them on the zoomed header.
+    let margin = margin / scale.max(1.0);
+    cx.titlebar_height((super::METRICS.header_h + 2.0 * margin) * scale);
+    cx.caption_color(p.text());
+    p.chrome = chrome;
+    (p, margin)
+}
+
 /// How long the window's request thread waits for the event loop to size the
 /// window before it opens it anyway.
 const FIT_WAIT: std::time::Duration = std::time::Duration::from_millis(500);

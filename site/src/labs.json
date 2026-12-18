@@ -1302,6 +1302,17 @@
       "title": "Only my languages"
     },
     {
+      "added": "2026-12-17",
+      "group": "dictation",
+      "groupTitle": "Dictation",
+      "id": "wayland-titlebar",
+      "oses": [
+        "linux"
+      ],
+      "summary": "Move window controls into the settings header on Wayland desktops such as GNOME. Restart Hex to apply.",
+      "title": "Integrated title bar"
+    },
+    {
       "added": "2026-12-14",
       "group": "dictation",
       "groupTitle": "Dictation",

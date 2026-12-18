@@ -212,6 +212,64 @@ fn a_static_output_example_does_not_request_another_frame() {
         assert_eq!(rt.wake_deadline(), None);
     }
 }
+
+#[test]
+fn wayland_titlebar_is_opt_in_and_only_offered_on_wayland() {
+    let mut rt = runtime("portal", true, TALL_SIZE);
+    let offered = |ui: &Ui| {
+        labs::offered_labs(ui)
+            .iter()
+            .any(|(feature, _)| *feature == crate::labs::Feature::WaylandTitlebar)
+    };
+    assert!(!rt.state.settings.labs.wayland_titlebar);
+    assert!(offered(&rt.state));
+    open_labs(&mut rt);
+    tap_lab(&mut rt, "lab-wayland-titlebar");
+    assert!(rt.state.settings.labs.wayland_titlebar);
+    rt.state.platform.wayland = false;
+    assert!(!offered(&rt.state));
+    assert!(!offered(&runtime("mac-labs", true, PANE_SIZE).state));
+}
+
+#[test]
+fn wayland_titlebar_keeps_search_and_header_actions_clear_of_window_buttons() {
+    for scale in [1.0, 2.0] {
+        let mut rt = runtime("linux-labs", false, PANE_SIZE);
+        rt.set_system_text_scale(scale);
+        settle(&mut rt);
+        let original = element(&rt, "labs-search").rect;
+        let mut chrome = rune::ChromeInsets::default();
+        chrome.height = METRICS.header_h * scale;
+        chrome.trailing = 120.0;
+        rt.set_chrome_insets(chrome);
+        settle(&mut rt);
+        let search = element(&rt, "labs-search").rect;
+        let panel = element(&rt, "panel").rect;
+        let right = (rt.viewport().0 - panel[0] - panel[2]) * scale;
+        assert!(
+            (right - 8.0).abs() < 0.5,
+            "window margin at {scale}×: {right}"
+        );
+        assert!(
+            search[0] + search[2] <= rt.viewport().0 - chrome.trailing / scale,
+            "search at {scale}×: {search:?}"
+        );
+        tap(&mut rt, "labs-search/value/input");
+        assert!(rt.state.lab_store.search.focused);
+        assert!(rt.take_titlebar_action().is_none());
+
+        chrome.leading = chrome.trailing;
+        chrome.trailing = 0.0;
+        rt.set_chrome_insets(chrome);
+        settle(&mut rt);
+        assert!(element(&rt, "find-settings").rect[1] >= METRICS.header_h);
+        rt.set_chrome_insets(rune::ChromeInsets::default());
+        settle(&mut rt);
+        assert_eq!(element(&rt, "labs-search").rect, original);
+        assert!(element(&rt, "find-settings").rect[1] < METRICS.header_h);
+    }
+}
+
 #[test]
 fn system_text_scale_zooms_the_window_and_keeps_panes_unclipped() {
     use super::controls::MODAL;

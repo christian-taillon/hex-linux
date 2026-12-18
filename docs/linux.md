@@ -132,6 +132,12 @@ When the smallest connected screen can't fit 980×760 with room for a panel
 fits that screen instead, never under 860×560.
 macOS and Windows open the same resizable window.
 
+On Wayland desktops where apps draw their own title bar, such as GNOME,
+**Labs › Integrated title bar** moves the window buttons into the settings
+header. Restart Hex after changing it. Drag the header background to move
+the window, double-click to maximize or restore, and drag an edge to resize.
+X11 and Wayland desktops that supply their own frame keep it.
+
 Settings live in `settings.json` in Hex's data directory, the same file macOS
 and Windows use.
 
