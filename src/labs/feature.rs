@@ -189,7 +189,7 @@ define_features! {
     SectionKeyAlone => labs(section_key_alone), "section-key", Shortcuts, Everyone, MACOS_LINUX, 20261102;
     MicrophoneKeyAlone => labs(microphone_key), "microphone-key", Shortcuts, Everyone, MACOS, 20261115;
     KeepRecordings => labs(keep_recordings), "keep-recordings", History, Everyone, EVERY, 20261102;
-    Appearance => labs(appearance), "appearance", Dictation, Everyone, EVERY, 20261109, extra: ["labs.appearance_theme"];
+    Appearance => labs(appearance), "appearance", Window, Everyone, EVERY, 20261109, extra: ["labs.appearance_theme"];
     HideMenuBarIcon => labs(hide_menu_bar_icon), "hide-menu-bar-icon", Dictation, Everyone, MACOS, 20261102;
     StartInMenuBar => labs(start_in_menu_bar), "start-in-menu-bar", Dictation, Everyone, MACOS, 20261210;
     GnomeClipboardRestore => labs(gnome_clipboard_restore), "gnome-clipboard-restore", Output, Everyone, LINUX, 20261103;
@@ -312,8 +312,8 @@ define_features! {
     SpeakerDiarization => labs(speaker_diarization), "speaker-diarization", Meetings, Everyone, EVERY, 20261210;
     CompositorShortcuts => labs(compositor_shortcuts), "compositor-shortcuts", Shortcuts, Everyone, LINUX, 20261210;
     OnlyMyLanguages => labs(only_my_languages), "only-my-languages", Models, Everyone, EVERY, 20261210, extra: ["labs.auto_languages"];
-    WaylandTitlebar => labs(wayland_titlebar), "wayland-titlebar", Dictation, Everyone, LINUX, 20261217;
-    NewSettingsWindow => labs(new_settings_window), "new-settings-window", Dictation, Everyone, EVERY, 20261214, extra: ["labs.new_settings_window_icons", "labs.new_settings_window_agents_done"];
+    WaylandTitlebar => labs(wayland_titlebar), "wayland-titlebar", Window, Everyone, LINUX, 20261217;
+    NewSettingsWindow => labs(new_settings_window), "new-settings-window", Window, Everyone, EVERY, 20261214, extra: ["labs.new_settings_window_icons", "labs.new_settings_window_agents_done"];
     ToggleStopImmediately => labs(toggle_stop_immediately), "toggle-stop-immediately", Dictation, Everyone, MACOS, 20261214;
     MeetingExcludeDictation => labs(meeting_exclude_dictation), "meeting-exclude-dictation", Meetings, Everyone, MACOS_WINDOWS, 20261214;
     WindowsProxySignIn => labs(windows_proxy_sign_in), "windows-proxy-sign-in", Models, Everyone, WINDOWS, 20261217;

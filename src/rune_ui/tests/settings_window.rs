@@ -223,7 +223,12 @@ fn wayland_titlebar_is_opt_in_and_only_offered_on_wayland() {
     };
     assert!(!rt.state.settings.labs.wayland_titlebar);
     assert!(offered(&rt.state));
-    open_labs(&mut rt);
+    tap(&mut rt, "nav-labs");
+    tap(&mut rt, "chip-window");
+    for id in ["appearance", "new-settings-window", "wayland-titlebar"] {
+        assert!(rt.find(&format!("lab-card-{id}")).is_some(), "{id}");
+    }
+    assert!(rt.find("lab-card-live-text").is_none());
     tap_lab(&mut rt, "lab-wayland-titlebar");
     assert!(rt.state.settings.labs.wayland_titlebar);
     rt.state.platform.wayland = false;

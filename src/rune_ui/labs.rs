@@ -706,7 +706,7 @@ fn rows(ui: &Ui) -> Vec<Row> {
             });
         }
     }
-    rows.push(row(Feature::Appearance, Some(&PANEL)));
+    rows.push(row(Feature::Appearance, None));
     rows.push(row(Feature::ClassicIndicator, Some(&WAVE)));
     rows.push(row(Feature::RiseAndFallSounds, Some(&VOLUME)));
     if caps.meetings {
@@ -763,9 +763,9 @@ fn rows(ui: &Ui) -> Vec<Row> {
     // Every OS's dictation runs limit Auto to the languages General lists.
     rows.push(row(Feature::OnlyMyLanguages, Some(&LANGUAGES)));
     // Every OS's settings views can draw their rows in the new groups.
-    rows.push(row(Feature::NewSettingsWindow, Some(&PANEL)));
+    rows.push(row(Feature::NewSettingsWindow, None));
     if caps.os == super::platform::Os::Linux && ui.platform.wayland {
-        rows.push(row(Feature::WaylandTitlebar, Some(&PANEL)));
+        rows.push(row(Feature::WaylandTitlebar, None));
     }
     // Every OS's paster can leave a dictation on the clipboard; only macOS's
     // and Windows' can skip the paste.

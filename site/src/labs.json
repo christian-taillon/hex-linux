@@ -538,8 +538,8 @@
     },
     {
       "added": "2026-11-09",
-      "group": "dictation",
-      "groupTitle": "Dictation",
+      "group": "window",
+      "groupTitle": "Window",
       "id": "appearance",
       "oses": [
         "macos",
@@ -1303,8 +1303,8 @@
     },
     {
       "added": "2026-12-17",
-      "group": "dictation",
-      "groupTitle": "Dictation",
+      "group": "window",
+      "groupTitle": "Window",
       "id": "wayland-titlebar",
       "oses": [
         "linux"
@@ -1314,8 +1314,8 @@
     },
     {
       "added": "2026-12-14",
-      "group": "dictation",
-      "groupTitle": "Dictation",
+      "group": "window",
+      "groupTitle": "Window",
       "id": "new-settings-window",
       "oses": [
         "macos",
